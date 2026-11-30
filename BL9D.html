@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>BL9D · Заявка на Пандору</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="96x96" href="favicon-96.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#0f0e1a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+  :root{
+    --bg:#0f0e1a; --panel:#1a1830; --panel2:#221f3d; --text:#eeeaff;
+    --muted:#8b86b8; --line:#35315c;
+    --a:#a78bfa; --b:#2dd4bf; --gold:#f0c26a; --gold2:#b8860b;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    background:radial-gradient(1200px 800px at 70% -10%, #2a2150 0%, var(--bg) 55%);
+    color:var(--text); font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif;
+    min-height:100vh; display:flex; justify-content:center;
+    padding:24px 12px calc(24px + env(safe-area-inset-bottom));
+  }
+  .wrap{width:100%; max-width:640px;}
+  header{text-align:center; margin-bottom:18px;}
+  .badge{
+    display:inline-flex; align-items:center; gap:8px;
+    font-size:.75rem; font-weight:700; letter-spacing:1.5px;
+    color:var(--gold); border:1px solid rgba(240,194,106,.35);
+    border-radius:999px; padding:5px 14px; margin-bottom:10px;
+    background:rgba(240,194,106,.08);
+  }
+  .badge .pulse{width:8px; height:8px; border-radius:50%; background:var(--gold);
+    animation:pulse 1.6s infinite;}
+  .badge.closed{color:#f87171; border-color:rgba(248,113,113,.4); background:rgba(248,113,113,.08);}
+  .badge.closed .pulse{background:#f87171; animation:none;}
+  @keyframes pulse{0%,100%{opacity:1; box-shadow:0 0 8px var(--gold);}50%{opacity:.4; box-shadow:none;}}
+  h1{
+    font-size:2rem; font-weight:800; letter-spacing:4px;
+    background:linear-gradient(90deg,var(--gold),#fde9b8,var(--gold2));
+    -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;
+  }
+  .sub{color:var(--muted); font-size:.85rem; margin-top:4px;}
+  .glass{
+    background:rgba(26,24,48,.72); border:1px solid var(--line); border-radius:16px;
+    backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+    box-shadow:0 8px 30px rgba(0,0,0,.35);
+  }
+  .banner{padding:10px 14px; text-align:center; font-size:.85rem; font-weight:600;
+    margin-bottom:16px; border-radius:14px;}
+  .banner.open{color:var(--b); border:1px solid rgba(45,212,191,.4); background:rgba(45,212,191,.07);}
+  .banner.closed{color:#fca5a5; border:1px solid rgba(248,113,113,.4); background:rgba(248,113,113,.07);}
+  .form{padding:18px;}
+  .field{margin-bottom:14px;}
+  label{display:block; font-size:.8rem; font-weight:700; color:var(--muted);
+    margin-bottom:6px; letter-spacing:.5px;}
+  input[type=text]{
+    width:100%; background:var(--panel2); border:1px solid var(--line);
+    border-radius:12px; padding:12px 14px; color:var(--text); font-size:1rem;
+    outline:none; transition:.15s;
+  }
+  input[type=text]:focus{border-color:var(--gold); box-shadow:0 0 0 3px rgba(240,194,106,.15);}
+  .grp-row{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+  .grp{
+    padding:14px 10px; text-align:center; cursor:pointer;
+    background:var(--panel2); border:2px solid var(--line); border-radius:14px;
+    transition:.15s; font-weight:700;
+  }
+  .grp .gname{font-size:1.1rem;}
+  .grp .gtime{font-size:.75rem; color:var(--muted); font-weight:600; margin-top:3px;}
+  .grp[data-group="A"].sel{border-color:var(--a); box-shadow:0 0 16px rgba(167,139,250,.4);}
+  .grp[data-group="Б"].sel{border-color:var(--b); box-shadow:0 0 16px rgba(45,212,191,.4);}
+  .ready-row{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+  .ready{
+    padding:12px; text-align:center; cursor:pointer; font-weight:700;
+    background:var(--panel2); border:2px solid var(--line); border-radius:12px; transition:.15s;
+  }
+  .ready[data-ready="Готов"].sel{border-color:#4ade80; box-shadow:0 0 14px rgba(74,222,128,.35);}
+  .ready[data-ready="Под вопросом"].sel{border-color:#fbbf24; box-shadow:0 0 14px rgba(251,191,36,.35);}
+  .btn{
+    width:100%; padding:14px; border:none; border-radius:14px;
+    font-size:1rem; font-weight:800; cursor:pointer; transition:.15s; letter-spacing:.5px;
+  }
+  .btn-gold{
+    background:linear-gradient(90deg,var(--gold2),var(--gold),var(--gold2));
+    color:#1a1206; margin-top:6px;
+    box-shadow:0 4px 20px rgba(240,194,106,.3);
+  }
+  .btn-gold:hover{transform:translateY(-1px); box-shadow:0 6px 26px rgba(240,194,106,.45);}
+  .btn-gold:disabled{opacity:.4; cursor:not-allowed; transform:none; box-shadow:none;}
+  .btn-ghost{
+    background:transparent; color:var(--text); border:1px solid var(--line);
+    margin-top:10px;
+  }
+  .btn-ghost:hover{border-color:var(--gold);}
+  .status{text-align:center; font-size:.85rem; font-weight:600; margin-top:10px; min-height:1.2em;}
+  .status.ok{color:#4ade80;} .status.err{color:#fca5a5;} .status.wait{color:var(--muted);}
+  .preview{
+    display:none; background:var(--panel2); border:1px dashed var(--line);
+    border-radius:12px; padding:12px; margin-top:12px;
+    font-family:ui-monospace,Menlo,Consolas,monospace; font-size:.8rem;
+    white-space:pre-wrap; word-break:break-word; color:var(--text);
+  }
+  .list-wrap{margin-top:18px;}
+  .list-wrap summary{
+    cursor:pointer; font-weight:700; color:var(--muted); padding:12px 16px; list-style:none;
+  }
+  .list-wrap summary::before{content:'▸ ';}
+  .list-wrap[open] summary::before{content:'▾ ';}
+  .list-inner{padding:0 16px 14px;}
+  .entry{
+    background:var(--panel2); border:1px solid var(--line); border-radius:10px;
+    padding:9px 12px; margin-bottom:8px; font-size:.85rem; line-height:1.5;
+  }
+  .entry .who{font-weight:700; color:var(--gold);}
+  .entry .when{color:var(--muted); font-size:.75rem;}
+  .empty{color:var(--muted); font-size:.85rem; text-align:center; padding:8px 0;}
+  .mini-row{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:6px;}
+  .mini{
+    padding:10px; border-radius:10px; border:1px solid var(--line); background:transparent;
+    color:var(--text); font-weight:600; cursor:pointer; font-size:.85rem; transition:.15s;
+  }
+  .mini:hover{border-color:var(--gold);}
+  footer{text-align:center; color:var(--muted); font-size:.78rem; margin-top:20px; line-height:1.6;}
+  .locked .field, .locked .grp, .locked .ready{opacity:.45; pointer-events:none;}
+  @media (max-width:560px){
+    h1{font-size:1.6rem; letter-spacing:3px;}
+    .form{padding:14px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="badge" id="badge"><span class="pulse"></span><span id="badgeText">НАБОР НА ПАНДОРУ ОТКРЫТ</span></div>
+    <h1>BL9D</h1>
+    <div class="sub">by Just4u</div>
+  </header>
+
+  <div class="banner open" id="windowBanner">🕐 Приём заявок: пн 05:00 — чт 21:00 МСК</div>
+
+  <div class="glass form" id="formCard">
+    <div class="field">
+      <label>Игровой ник</label>
+      <input type="text" id="nick" placeholder="Ваш ник" maxlength="32">
+    </div>
+    <div class="field">
+      <label>Мощь основного отряда</label>
+      <input type="text" id="power" placeholder="Например: 2 400 000" inputmode="numeric">
+    </div>
+    <div class="field">
+      <label>Группа</label>
+      <div class="grp-row">
+        <div class="grp" data-group="A"><div class="gname">Группа A</div><div class="gtime">сбор 14:00 МСК</div></div>
+        <div class="grp" data-group="Б"><div class="gname">Группа Б</div><div class="gtime">сбор 23:00 МСК</div></div>
+      </div>
+    </div>
+    <div class="field">
+      <label>Готовность</label>
+      <div class="ready-row">
+        <div class="ready" data-ready="Готов">✅ Готов</div>
+        <div class="ready" data-ready="Под вопросом">⏳ Под вопросом</div>
+      </div>
+    </div>
+    <button class="btn btn-gold" id="submitBtn">Сформировать заявку</button>
+    <button class="btn btn-ghost" id="copyBtn">Скопировать заявку</button>
+    <div class="status" id="status"></div>
+    <div class="preview" id="preview"></div>
+  </div>
+
+  <details class="glass list-wrap">
+    <summary>📋 Список заявок</summary>
+    <div class="list-inner">
+      <div id="listBox"></div>
+      <div class="mini-row">
+        <button class="mini" id="copyAllBtn">Скопировать все заявки</button>
+        <button class="mini" id="clearBtn">Очистить список</button>
+      </div>
+    </div>
+  </details>
+
+  <footer>
+    Запись через форму · Группа A — сбор 14:00 МСК • Группа Б — сбор 23:00 МСК<br>
+    Приём заявок: понедельник 05:00 — четверг 21:00 МСК
+  </footer>
+</div>
+
+<script>
+const WEBHOOK_URL = 'https://lolka.app/api/webhooks/988562505615360/OTg4NTYyNTA1NjE1MzYw.WX0lhf_v92imQTmIOMWmjNSbVdaIhMaPUmFwuKA_A1k';
+
+const state = {group:null, ready:null};
+const $ = id => document.getElementById(id);
+
+// ---- окно приёма: пн 05:00 → чт 21:00 МСК ----
+function mskNow(){
+  const now = new Date();
+  return new Date(now.getTime() + (now.getTimezoneOffset() + 180) * 60000); // UTC+3
+}
+function isOpen(){
+  const t = mskNow();
+  const day = t.getDay();           // 0=вс, 1=пн, ..., 4=чт
+  const min = t.getHours()*60 + t.getMinutes();
+  if(day === 1) return min >= 300;                 // пн с 05:00
+  if(day === 2 || day === 3) return true;          // вт, ср — круглосуточно
+  if(day === 4) return min < 1260;                 // чт до 21:00
+  return false;                                    // пт, сб, вс — закрыто
+}
+function countdownToOpen(){
+  const t = mskNow();
+  const next = new Date(t);
+  const day = t.getDay(), min = t.getHours()*60 + t.getMinutes();
+  const beforeMon = day === 1 && min < 300;        // пн до 05:00
+  const afterThu = (day === 4 && min >= 1260) || day === 5 || day === 6 || day === 0;
+  if(beforeMon) next.setDate(t.getDate());
+  else next.setDate(t.getDate() + ((8 - day) % 7 || 7)); // ближайший понедельник
+  next.setHours(5, 0, 0, 0);
+  let s = Math.max(0, Math.floor((next - t) / 1000));
+  const d = Math.floor(s / 86400); s %= 86400;
+  const h = Math.floor(s / 3600); s %= 3600;
+  const m = Math.floor(s / 60);
+  const parts = [];
+  if(d) parts.push(d + ' дн'); parts.push(h + ' ч'); parts.push(m + ' мин');
+  return parts.join(' ');
+}
+function refreshWindow(){
+  const open = isOpen();
+  const banner = $('windowBanner');
+  const badge = $('badge'), badgeText = $('badgeText');
+  $('formCard').classList.toggle('locked', !open);
+  $('submitBtn').disabled = !open;
+  if(open){
+    banner.className = 'banner open';
+    banner.textContent = '🕐 Приём заявок: пн 05:00 — чт 21:00 МСК · окно открыто';
+    badge.classList.remove('closed');
+    badgeText.textContent = 'НАБОР НА ПАНДОРУ ОТКРЫТ';
+  } else {
+    banner.className = 'banner closed';
+    banner.textContent = '🔒 Приём заявок закрыт. Окно откроется в понедельник в 05:00 МСК — через ' + countdownToOpen();
+    badge.classList.add('closed');
+    badgeText.textContent = 'ПРИЁМ ЗАЯВОК ЗАКРЫТ';
+  }
+}
+setInterval(refreshWindow, 30000);
+
+// ---- выбор группы и готовности ----
+document.querySelectorAll('.grp').forEach(g => g.onclick = () => {
+  document.querySelectorAll('.grp').forEach(x => x.classList.remove('sel'));
+  g.classList.add('sel'); state.group = g.dataset.group;
+  saveUser();
+});
+document.querySelectorAll('.ready').forEach(r => r.onclick = () => {
+  document.querySelectorAll('.ready').forEach(x => x.classList.remove('sel'));
+  r.classList.add('sel'); state.ready = r.dataset.ready;
+  saveUser();
+});
+$('nick').addEventListener('input', saveUser);
+$('power').addEventListener('input', saveUser);
+
+// ---- память игрока: не вводить ник повторно ----
+function saveUser(){
+  const u = {
+    nick: $('nick').value.trim(),
+    power: $('power').value.trim(),
+    group: state.group,
+    ready: state.ready
+  };
+  if(u.nick || u.power || u.group || u.ready)
+    localStorage.setItem('bl9d_user', JSON.stringify(u));
+}
+function restoreUser(){
+  try{
+    const u = JSON.parse(localStorage.getItem('bl9d_user') || 'null');
+    if(!u) return;
+    if(u.nick) $('nick').value = u.nick;
+    if(u.power) $('power').value = u.power;
+    if(u.group){
+      state.group = u.group;
+      const g = document.querySelector('.grp[data-group="' + u.group + '"]');
+      if(g) g.classList.add('sel');
+    }
+    if(u.ready){
+      state.ready = u.ready;
+      const r = document.querySelector('.ready[data-ready="' + u.ready + '"]');
+      if(r) r.classList.add('sel');
+    }
+  }catch(e){}
+}
+restoreUser();
+
+
+// ---- формирование заявки ----
+function buildText(){
+  const nick = $('nick').value.trim();
+  const power = $('power').value.trim();
+  if(!nick){ flash('err', '⚠️ Укажите игровой ник'); return null; }
+  if(!power){ flash('err', '⚠️ Укажите мощь основного отряда'); return null; }
+  if(!state.group){ flash('err', '⚠️ Выберите группу'); return null; }
+  if(!state.ready){ flash('err', '⚠️ Укажите готовность'); return null; }
+  const time = state.group === 'A' ? '14:00 МСК' : '23:00 МСК';
+  return '⚔️ ЗАЯВКА НА ПАНДОРУ · BL9D ⚔️\n'
+    + '━━━━━━━━━━━━━━━━\n'
+    + '👤 Ник: ' + nick + '\n'
+    + '💪 Мощь основного отряда: ' + power + '\n'
+    + '🎯 Группа: ' + state.group + ' (сбор ' + time + ')\n'
+    + (state.ready === 'Готов' ? '✅ Готов' : '⏳ Под вопросом') + '\n'
+    + '━━━━━━━━━━━━━━━━';
+}
+function flash(type, msg){
+  const s = $('status');
+  s.className = 'status ' + type; s.textContent = msg;
+  clearTimeout(s._t); s._t = setTimeout(() => { s.textContent = ''; }, 6000);
+}
+
+$('submitBtn').onclick = () => {
+  if(!isOpen()){ refreshWindow(); flash('err', '🔒 Приём заявок закрыт'); return; }
+  const text = buildText();
+  if(!text) return;
+  $('preview').style.display = 'block';
+  $('preview').textContent = text;
+  flash('wait', '⏳ Отправляю…');
+  fetch(WEBHOOK_URL, {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({content: text})
+  }).then(r => {
+    if(r.ok){
+      flash('ok', '📨 Заявка отправлена в чат');
+      saveEntry(text);
+    } else flash('err', '⚠️ Вебхук ответил ошибкой ' + r.status + ' — скопируй заявку вручную');
+  }).catch(() => flash('err', '⚠️ Нет связи с вебхуком — скопируй заявку вручную'));
+};
+
+$('copyBtn').onclick = () => {
+  const text = buildText();
+  if(!text) return;
+  $('preview').style.display = 'block';
+  $('preview').textContent = text;
+  navigator.clipboard.writeText(text)
+    .then(() => flash('ok', '📋 Заявка скопирована'))
+    .catch(() => flash('err', '⚠️ Скопируйте текст вручную из поля ниже'));
+};
+
+// ---- список заявок ----
+function saveEntry(text){
+  const list = JSON.parse(localStorage.getItem('bl9d_list') || '[]');
+  const t = mskNow();
+  const pad = n => String(n).padStart(2, '0');
+  list.unshift({text, when: pad(t.getDate()) + '.' + pad(t.getMonth()+1) + ' ' + pad(t.getHours()) + ':' + pad(t.getMinutes())});
+  localStorage.setItem('bl9d_list', JSON.stringify(list.slice(0, 100)));
+  renderList();
+}
+function renderList(){
+  const list = JSON.parse(localStorage.getItem('bl9d_list') || '[]');
+  const box = $('listBox');
+  box.innerHTML = list.length ? '' : '<div class="empty">Заявок пока нет</div>';
+  list.forEach(e => {
+    const d = document.createElement('div');
+    d.className = 'entry';
+    d.innerHTML = '<span class="who">' + e.text.split('\n')[2].replace('👤 Ник: ','') + '</span> <span class="when">· ' + e.when + '</span><br>' + e.text.split('\n').slice(3).join('<br>');
+    box.appendChild(d);
+  });
+}
+$('copyAllBtn').onclick = () => {
+  const list = JSON.parse(localStorage.getItem('bl9d_list') || '[]');
+  if(!list.length){ flash('err', 'Список пуст'); return; }
+  navigator.clipboard.writeText(list.map(e => e.text).join('\n\n'))
+    .then(() => flash('ok', '📋 Все заявки скопированы'));
+};
+$('clearBtn').onclick = () => {
+  localStorage.removeItem('bl9d_list');
+  renderList(); flash('ok', 'Список очищен');
+};
+
+refreshWindow();
+renderList();
+</script>
+</body>
+</html>
