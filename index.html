@@ -139,7 +139,7 @@
     <div class="sub">by Just4u</div>
   </header>
 
-  <div class="banner open" id="windowBanner">🕐 Приём заявок: пн 05:00 — чт 21:00 МСК</div>
+  <div class="banner open" id="windowBanner">🕐 Приём заявок: пн 05:00 — ср 21:00 МСК</div>
 
   <div class="glass form" id="formCard">
     <div class="field">
@@ -203,8 +203,8 @@ function isOpen(){
   const day = t.getDay();           // 0=вс, 1=пн, ..., 4=чт
   const min = t.getHours()*60 + t.getMinutes();
   if(day === 1) return min >= 300;                 // пн с 05:00
-  if(day === 2 || day === 3) return true;          // вт, ср — круглосуточно
-  if(day === 4) return min < 1260;                 // чт до 21:00
+  if(day === 2 || day === 2) return true;          // вт, ср — круглосуточно
+  if(day === 3) return min < 1260;                 // ср до 21:00
   return false;                                    // пт, сб, вс — закрыто
 }
 function countdownToOpen(){
