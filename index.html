@@ -3,13 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>BL9D · Заявка на Пандору</title>
-<link rel="manifest" href="manifest.webmanifest">
+<title>BL9D · Пул заявок на Пандору</title>
 <link rel="icon" type="image/png" sizes="96x96" href="favicon-96.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#0f0e1a">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
   :root{
     --bg:#0f0e1a; --panel:#1a1830; --panel2:#221f3d; --text:#eeeaff;
@@ -103,26 +99,57 @@
     font-family:ui-monospace,Menlo,Consolas,monospace; font-size:.8rem;
     white-space:pre-wrap; word-break:break-word; color:var(--text);
   }
-  .list-wrap{margin-top:18px;}
-  .list-wrap summary{
-    cursor:pointer; font-weight:700; color:var(--muted); padding:12px 16px; list-style:none;
+  /* ---- пул заявок ---- */
+  .pool{margin-top:18px; padding:16px;}
+  .pool h2{font-size:1rem; letter-spacing:1px; color:var(--gold); margin-bottom:12px;}
+  .gsec{margin-bottom:14px;}
+  .gsec-head{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:8px 10px; border-radius:10px; margin-bottom:8px;
+    font-weight:800; font-size:.85rem; letter-spacing:.5px;
   }
-  .list-wrap summary::before{content:'▸ ';}
-  .list-wrap[open] summary::before{content:'▾ ';}
-  .list-inner{padding:0 16px 14px;}
+  .gsec-a .gsec-head{background:rgba(167,139,250,.12); color:var(--a); border:1px solid rgba(167,139,250,.35);}
+  .gsec-b .gsec-head{background:rgba(45,212,191,.10); color:var(--b); border:1px solid rgba(45,212,191,.35);}
+  .gsec-head .cnt{font-size:.75rem; color:var(--muted); font-weight:600;}
   .entry{
+    display:flex; align-items:center; gap:10px;
     background:var(--panel2); border:1px solid var(--line); border-radius:10px;
     padding:9px 12px; margin-bottom:8px; font-size:.85rem; line-height:1.5;
   }
   .entry .who{font-weight:700; color:var(--gold);}
-  .entry .when{color:var(--muted); font-size:.75rem;}
+  .entry .info{flex:1;}
+  .entry .meta{color:var(--muted); font-size:.78rem;}
+  .entry .del{
+    background:transparent; border:1px solid var(--line); color:var(--muted);
+    border-radius:8px; width:28px; height:28px; cursor:pointer; font-size:.9rem; flex-shrink:0;
+  }
+  .entry .del:hover{border-color:#f87171; color:#f87171;}
   .empty{color:var(--muted); font-size:.85rem; text-align:center; padding:8px 0;}
-  .mini-row{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:6px;}
+  .lockbar{
+    background:var(--panel2); border:1px dashed var(--line); border-radius:12px;
+    padding:14px 12px; margin-bottom:12px; text-align:center;
+  }
+  .lockbar .locktitle{font-weight:700; font-size:.9rem; margin-bottom:10px;}
+  .lockrow{display:flex; gap:8px; justify-content:center; max-width:360px; margin:0 auto;}
+  .lockrow input{
+    flex:1; min-width:0; background:var(--bg); border:1px solid var(--line);
+    border-radius:10px; padding:10px 12px; color:var(--text); font-size:1rem; outline:none;
+  }
+  .lockrow input:focus{border-color:var(--gold);}
+  .lockrow button{
+    padding:10px 18px; border:none; border-radius:10px; font-weight:800; cursor:pointer;
+    background:linear-gradient(90deg,var(--gold2),var(--gold)); color:#1a1206;
+  }
+  .lockerr{color:#fca5a5; font-size:.8rem; margin-top:8px; min-height:1.1em;}
+  #poolBody{display:none;}
+  .mini-row{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px;}
+  .mini-row3{display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin-top:6px;}
   .mini{
     padding:10px; border-radius:10px; border:1px solid var(--line); background:transparent;
     color:var(--text); font-weight:600; cursor:pointer; font-size:.85rem; transition:.15s;
   }
   .mini:hover{border-color:var(--gold);}
+  .mini.accent{border-color:rgba(240,194,106,.5); color:var(--gold);}
   footer{text-align:center; color:var(--muted); font-size:.78rem; margin-top:20px; line-height:1.6;}
   .locked .field, .locked .grp, .locked .ready{opacity:.45; pointer-events:none;}
   @media (max-width:560px){
@@ -136,7 +163,7 @@
   <header>
     <div class="badge" id="badge"><span class="pulse"></span><span id="badgeText">НАБОР НА ПАНДОРУ ОТКРЫТ</span></div>
     <h1>BL9D</h1>
-    <div class="sub">by Just4u</div>
+    <div class="sub">by Just4u · пул заявок</div>
   </header>
 
   <div class="banner open" id="windowBanner">🕐 Приём заявок: пн 05:00 — ср 21:00 МСК</div>
@@ -164,26 +191,41 @@
         <div class="ready" data-ready="Под вопросом">⏳ Под вопросом</div>
       </div>
     </div>
-    <button class="btn btn-gold" id="submitBtn">Сформировать заявку</button>
-    <button class="btn btn-ghost" id="copyBtn">Скопировать заявку</button>
+    <button class="btn btn-gold" id="addBtn">➕ Добавить заявку в пул</button>
     <div class="status" id="status"></div>
     <div class="preview" id="preview"></div>
   </div>
 
-  <details class="glass list-wrap">
-    <summary>📋 Список заявок</summary>
-    <div class="list-inner">
-      <div id="listBox"></div>
-      <div class="mini-row">
-        <button class="mini" id="copyAllBtn">Скопировать все заявки</button>
-        <button class="mini" id="clearBtn">Очистить список</button>
+  <div class="glass pool">
+    <h2>📋 ПУЛ ЗАЯВОК</h2>
+    <div class="lockbar" id="lockPanel">
+      <div class="locktitle">🔒 Панель пула защищена паролем офицера</div>
+      <div class="lockrow">
+        <input type="password" id="pwInput" placeholder="Пароль" autocomplete="current-password">
+        <button id="unlockBtn">Открыть</button>
       </div>
+      <div class="lockerr" id="lockErr"></div>
     </div>
-  </details>
+    <div id="poolBody">
+    <div class="gsec gsec-a">
+      <div class="gsec-head"><span>ГРУППА A · сбор 14:00 МСК</span><span class="cnt" id="cntA">0 чел.</span></div>
+      <div id="listA"></div>
+    </div>
+    <div class="gsec gsec-b">
+      <div class="gsec-head"><span>ГРУППА Б · сбор 23:00 МСК</span><span class="cnt" id="cntB">0 чел.</span></div>
+      <div id="listB"></div>
+    </div>
+    <div class="mini-row3">
+      <button class="mini accent" id="sendBtn">🚀 Отправить пул в чат</button>
+      <button class="mini" id="copyPoolBtn">Скопировать пул</button>
+      <button class="mini" id="clearBtn">Очистить пул</button>
+    </div>
+    </div><!-- /poolBody -->
+  </div>
 
   <footer>
-    Запись через форму · Группа A — сбор 14:00 МСК • Группа Б — сбор 23:00 МСК<br>
-    Приём заявок: понедельник 05:00 — среда 21:00 МСК
+    Заявки копятся в пуле на этом устройстве и уходят в чат одной пачкой<br>
+    по кнопке «Отправить пул» · Группа A — сбор 14:00 МСК • Группа Б — сбор 23:00 МСК
   </footer>
 </div>
 
@@ -192,29 +234,26 @@ const WEBHOOK_URL = 'https://lolka.app/api/webhooks/988562505615360/OTg4NTYyNTA1
 
 const state = {group:null, ready:null};
 const $ = id => document.getElementById(id);
+const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 
-// ---- окно приёма: пн 05:00 → чт 21:00 МСК ----
+// ---- окно приёма: пн 05:00 → ср 21:00 МСК ----
 function mskNow(){
   const now = new Date();
-  return new Date(now.getTime() + (now.getTimezoneOffset() + 180) * 60000); // UTC+3
+  return new Date(now.getTime() + (now.getTimezoneOffset() + 180) * 60000);
 }
 function isOpen(){
   const t = mskNow();
-  const day = t.getDay();           // 0=вс, 1=пн, ..., 4=чт
+  const day = t.getDay();
   const min = t.getHours()*60 + t.getMinutes();
-  if(day === 1) return min >= 300;                 // пн с 05:00
-  if(day === 2 || day === 2) return true;          // вт, ср — круглосуточно
-  if(day === 3) return min < 1260;                 // ср до 21:00
-  return false;                                    // пт, сб, вс — закрыто
+  if(day === 1) return min >= 300;
+  if(day === 2) return true;
+  if(day === 3) return min < 1260;
+  return false;
 }
 function countdownToOpen(){
   const t = mskNow();
   const next = new Date(t);
-  const day = t.getDay(), min = t.getHours()*60 + t.getMinutes();
-  const beforeMon = day === 1 && min < 300;        // пн до 05:00
-  const afterThu = (day === 4 && min >= 1260) || day === 5 || day === 6 || day === 0;
-  if(beforeMon) next.setDate(t.getDate());
-  else next.setDate(t.getDate() + ((8 - day) % 7 || 7)); // ближайший понедельник
+  next.setDate(t.getDate() + ((8 - t.getDay()) % 7 || 7));
   next.setHours(5, 0, 0, 0);
   let s = Math.max(0, Math.floor((next - t) / 1000));
   const d = Math.floor(s / 86400); s %= 86400;
@@ -227,19 +266,18 @@ function countdownToOpen(){
 function refreshWindow(){
   const open = isOpen();
   const banner = $('windowBanner');
-  const badge = $('badge'), badgeText = $('badgeText');
   $('formCard').classList.toggle('locked', !open);
-  $('submitBtn').disabled = !open;
+  $('addBtn').disabled = !open;
   if(open){
     banner.className = 'banner open';
-    banner.textContent = '🕐 Приём заявок: пн 05:00 — чт 21:00 МСК · окно открыто';
-    badge.classList.remove('closed');
-    badgeText.textContent = 'НАБОР НА ПАНДОРУ ОТКРЫТ';
+    banner.textContent = '🕐 Приём заявок: пн 05:00 — ср 21:00 МСК · окно открыто';
+    $('badge').classList.remove('closed');
+    $('badgeText').textContent = 'НАБОР НА ПАНДОРУ ОТКРЫТ';
   } else {
     banner.className = 'banner closed';
-    banner.textContent = '🔒 Приём заявок закрыт. Окно откроется в понедельник в 05:00 МСК — через ' + countdownToOpen();
-    badge.classList.add('closed');
-    badgeText.textContent = 'ПРИЁМ ЗАЯВОК ЗАКРЫТ';
+    banner.textContent = '🔒 Приём закрыт. Окно откроется в пн 05:00 МСК — через ' + countdownToOpen();
+    $('badge').classList.add('closed');
+    $('badgeText').textContent = 'ПРИЁМ ЗАЯВОК ЗАКРЫТ';
   }
 }
 setInterval(refreshWindow, 30000);
@@ -258,7 +296,6 @@ document.querySelectorAll('.ready').forEach(r => r.onclick = () => {
 $('nick').addEventListener('input', saveUser);
 $('power').addEventListener('input', saveUser);
 
-// ---- память игрока: не вводить ник повторно ----
 function saveUser(){
   const u = {
     nick: $('nick').value.trim(),
@@ -289,92 +326,170 @@ function restoreUser(){
 }
 restoreUser();
 
+// ---- замок пула ----
+const POOL_PASSWORD = 'BL9D2026';
+function tryUnlock(){
+  if($('pwInput').value === POOL_PASSWORD){
+    sessionStorage.setItem('bl9d_unlocked','1');
+    showPool();
+  } else {
+    $('lockErr').textContent = '❌ Неверный пароль';
+    $('pwInput').value = '';
+    $('pwInput').focus();
+  }
+}
+function showPool(){
+  $('lockPanel').style.display = 'none';
+  $('poolBody').style.display = 'block';
+}
+$('unlockBtn').onclick = tryUnlock;
+$('pwInput').addEventListener('keydown', e => { if(e.key === 'Enter') tryUnlock(); });
+if(sessionStorage.getItem('bl9d_unlocked') === '1') showPool();
 
-// ---- формирование заявки ----
-function buildText(){
+// ---- пул ----
+function getPool(){ return JSON.parse(localStorage.getItem('bl9d_pool') || '[]'); }
+function setPool(p){ localStorage.setItem('bl9d_pool', JSON.stringify(p)); }
+
+function validate(){
   const nick = $('nick').value.trim();
   const power = $('power').value.trim();
   if(!nick){ flash('err', '⚠️ Укажите игровой ник'); return null; }
   if(!power){ flash('err', '⚠️ Укажите мощь основного отряда'); return null; }
   if(!state.group){ flash('err', '⚠️ Выберите группу'); return null; }
   if(!state.ready){ flash('err', '⚠️ Укажите готовность'); return null; }
-  const time = state.group === 'A' ? '14:00 МСК' : '23:00 МСК';
-  return '⚔️ ЗАЯВКА НА ПАНДОРУ · BL9D ⚔️\n'
-    + '━━━━━━━━━━━━━━━━\n'
-    + '👤 Ник: ' + nick + '\n'
-    + '💪 Мощь основного отряда: ' + power + '\n'
-    + '🎯 Группа: ' + state.group + ' (сбор ' + time + ')\n'
-    + (state.ready === 'Готов' ? '✅ Готов' : '⏳ Под вопросом') + '\n'
-    + '━━━━━━━━━━━━━━━━';
+  return {nick, power, group: state.group, ready: state.ready};
 }
+
+function entryLine(e){
+  return '👤 ' + e.nick + ' — 💪 ' + e.power + ' — ' + (e.ready === 'Готов' ? '✅' : '⏳');
+}
+
+function buildPoolText(pool){
+  const A = pool.filter(e => e.group === 'A');
+  const B = pool.filter(e => e.group === 'Б');
+  let out = '⚔️ ПУЛ ЗАЯВОК НА ПАНДОРУ · BL9D ⚔️\n━━━━━━━━━━━━━━━━\n';
+  if(A.length){
+    out += '🎯 ГРУППА A (сбор 14:00 МСК) — ' + A.length + ' чел.\n';
+    A.forEach(e => out += entryLine(e) + '\n');
+  }
+  if(B.length){
+    if(A.length) out += '\n';
+    out += '🎯 ГРУППА Б (сбор 23:00 МСК) — ' + B.length + ' чел.\n';
+    B.forEach(e => out += entryLine(e) + '\n');
+  }
+  out += '━━━━━━━━━━━━━━━━';
+  return out;
+}
+
+function showPreview(){
+  const pool = getPool();
+  if(!pool.length){ $('preview').style.display = 'none'; return; }
+  $('preview').style.display = 'block';
+  $('preview').textContent = buildPoolText(pool);
+}
+
 function flash(type, msg){
   const s = $('status');
   s.className = 'status ' + type; s.textContent = msg;
   clearTimeout(s._t); s._t = setTimeout(() => { s.textContent = ''; }, 6000);
 }
 
-$('submitBtn').onclick = () => {
+$('addBtn').onclick = () => {
   if(!isOpen()){ refreshWindow(); flash('err', '🔒 Приём заявок закрыт'); return; }
-  const text = buildText();
-  if(!text) return;
-  $('preview').style.display = 'block';
-  $('preview').textContent = text;
-  flash('wait', '⏳ Отправляю…');
-  fetch(WEBHOOK_URL, {
-    method: 'POST',
-    headers: {'Content-Type': 'application/json'},
-    body: JSON.stringify({content: text})
-  }).then(r => {
-    if(r.ok){
-      flash('ok', '📨 Заявка отправлена в чат');
-      saveEntry(text);
-    } else flash('err', '⚠️ Вебхук ответил ошибкой ' + r.status + ' — скопируй заявку вручную');
-  }).catch(() => flash('err', '⚠️ Нет связи с вебхуком — скопируй заявку вручную'));
+  const e = validate();
+  if(!e) return;
+  const pool = getPool();
+  const idx = pool.findIndex(x => x.nick.toLowerCase() === e.nick.toLowerCase());
+  if(idx >= 0){
+    pool[idx] = e;
+    flash('ok', '♻️ Заявка ' + e.nick + ' обновлена в пуле');
+  } else {
+    pool.push(e);
+    flash('ok', '➕ Заявка ' + e.nick + ' добавлена в пул');
+  }
+  setPool(pool);
+  renderPool(); showPreview(); saveUser();
 };
 
-$('copyBtn').onclick = () => {
-  const text = buildText();
-  if(!text) return;
-  $('preview').style.display = 'block';
-  $('preview').textContent = text;
-  navigator.clipboard.writeText(text)
-    .then(() => flash('ok', '📋 Заявка скопирована'))
-    .catch(() => flash('err', '⚠️ Скопируйте текст вручную из поля ниже'));
-};
-
-// ---- список заявок ----
-function saveEntry(text){
-  const list = JSON.parse(localStorage.getItem('bl9d_list') || '[]');
-  const t = mskNow();
-  const pad = n => String(n).padStart(2, '0');
-  list.unshift({text, when: pad(t.getDate()) + '.' + pad(t.getMonth()+1) + ' ' + pad(t.getHours()) + ':' + pad(t.getMinutes())});
-  localStorage.setItem('bl9d_list', JSON.stringify(list.slice(0, 100)));
-  renderList();
-}
-function renderList(){
-  const list = JSON.parse(localStorage.getItem('bl9d_list') || '[]');
-  const box = $('listBox');
-  box.innerHTML = list.length ? '' : '<div class="empty">Заявок пока нет</div>';
-  list.forEach(e => {
-    const d = document.createElement('div');
-    d.className = 'entry';
-    d.innerHTML = '<span class="who">' + e.text.split('\n')[2].replace('👤 Ник: ','') + '</span> <span class="when">· ' + e.when + '</span><br>' + e.text.split('\n').slice(3).join('<br>');
-    box.appendChild(d);
+function renderPool(){
+  const pool = getPool();
+  const A = pool.filter(e => e.group === 'A');
+  const B = pool.filter(e => e.group === 'Б');
+  $('cntA').textContent = A.length + ' чел.';
+  $('cntB').textContent = B.length + ' чел.';
+  [['listA', A], ['listB', B]].forEach(([boxId, list]) => {
+    const box = $(boxId);
+    box.innerHTML = list.length ? '' : '<div class="empty">— пусто —</div>';
+    list.forEach(e => {
+      const d = document.createElement('div');
+      d.className = 'entry';
+      const info = document.createElement('div');
+      info.className = 'info';
+      info.innerHTML = '<span class="who">' + esc(e.nick) + '</span><br><span class="meta">💪 ' + esc(e.power) + ' · ' + (e.ready === 'Готов' ? '✅ Готов' : '⏳ Под вопросом') + '</span>';
+      const del = document.createElement('button');
+      del.className = 'del'; del.textContent = '✕'; del.title = 'Убрать из пула';
+      del.onclick = () => {
+        const p = getPool().filter(x => x.nick !== e.nick);
+        setPool(p); renderPool(); showPreview();
+      };
+      d.appendChild(info); d.appendChild(del);
+      box.appendChild(d);
+    });
   });
 }
-$('copyAllBtn').onclick = () => {
-  const list = JSON.parse(localStorage.getItem('bl9d_list') || '[]');
-  if(!list.length){ flash('err', 'Список пуст'); return; }
-  navigator.clipboard.writeText(list.map(e => e.text).join('\n\n'))
-    .then(() => flash('ok', '📋 Все заявки скопированы'));
+
+function splitChunks(text){
+  const MAX = 1900;
+  if(text.length <= MAX) return [text];
+  const idx = text.indexOf('🎯 ГРУППА Б');
+  if(idx > 0){
+    return [text.slice(0, idx).trimEnd(), text.slice(idx)];
+  }
+  return [text.slice(0, MAX), text.slice(MAX)];
+}
+
+$('sendBtn').onclick = () => {
+  const pool = getPool();
+  if(!pool.length){ flash('err', 'Пул пуст — сначала добавьте заявки'); return; }
+  const full = buildPoolText(pool);
+  const chunks = splitChunks(full);
+  flash('wait', '⏳ Отправляю ' + chunks.length + ' сообщ.…');
+  const post = i => {
+    if(i >= chunks.length){
+      setPool([]); renderPool(); showPreview();
+      flash('ok', '🚀 Пул отправлен в чат и очищен');
+      return;
+    }
+    fetch(WEBHOOK_URL, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({content: chunks[i]})
+    }).then(r => {
+      if(r.ok) post(i + 1);
+      else flash('err', '⚠️ Вебхук ответил ошибкой ' + r.status + ' — пул сохранён, скопируй вручную');
+    }).catch(() => flash('err', '⚠️ Нет связи с вебхуком — пул сохранён, скопируй вручную'));
+  };
+  post(0);
 };
+
+$('copyPoolBtn').onclick = () => {
+  const pool = getPool();
+  if(!pool.length){ flash('err', 'Пул пуст'); return; }
+  navigator.clipboard.writeText(buildPoolText(pool))
+    .then(() => flash('ok', '📋 Пул скопирован'))
+    .catch(() => flash('err', '⚠️ Скопируйте текст вручную из предпросмотра'));
+};
+
 $('clearBtn').onclick = () => {
-  localStorage.removeItem('bl9d_list');
-  renderList(); flash('ok', 'Список очищен');
+  if(!getPool().length){ flash('err', 'Пул пуст'); return; }
+  if(confirm('Точно очистить весь пул заявок?')){
+    setPool([]); renderPool(); showPreview();
+    flash('ok', 'Пул очищен');
+  }
 };
 
 refreshWindow();
-renderList();
+renderPool();
 </script>
 </body>
 </html>
