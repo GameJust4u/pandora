@@ -3,8 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>BL9D · Пул заявок на Пандору</title>
-<link rel="icon" type="image/png" sizes="96x96" href="favicon-96.png">
+<title>BL9D · Заявка на Пандору</title>
 <meta name="theme-color" content="#0f0e1a">
 <style>
   :root{
@@ -52,12 +51,12 @@
   .field{margin-bottom:14px;}
   label{display:block; font-size:.8rem; font-weight:700; color:var(--muted);
     margin-bottom:6px; letter-spacing:.5px;}
-  input[type=text]{
+  input[type=text], input[type=password]{
     width:100%; background:var(--panel2); border:1px solid var(--line);
     border-radius:12px; padding:12px 14px; color:var(--text); font-size:1rem;
     outline:none; transition:.15s;
   }
-  input[type=text]:focus{border-color:var(--gold); box-shadow:0 0 0 3px rgba(240,194,106,.15);}
+  input[type=text]:focus, input[type=password]:focus{border-color:var(--gold); box-shadow:0 0 0 3px rgba(240,194,106,.15);}
   .grp-row{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
   .grp{
     padding:14px 10px; text-align:center; cursor:pointer;
@@ -91,6 +90,7 @@
     margin-top:10px;
   }
   .btn-ghost:hover{border-color:var(--gold);}
+  .btn-ghost:disabled{opacity:.4; cursor:not-allowed;}
   .status{text-align:center; font-size:.85rem; font-weight:600; margin-top:10px; min-height:1.2em;}
   .status.ok{color:#4ade80;} .status.err{color:#fca5a5;} .status.wait{color:var(--muted);}
   .preview{
@@ -99,57 +99,52 @@
     font-family:ui-monospace,Menlo,Consolas,monospace; font-size:.8rem;
     white-space:pre-wrap; word-break:break-word; color:var(--text);
   }
-  /* ---- пул заявок ---- */
-  .pool{margin-top:18px; padding:16px;}
-  .pool h2{font-size:1rem; letter-spacing:1px; color:var(--gold); margin-bottom:12px;}
-  .gsec{margin-bottom:14px;}
-  .gsec-head{
-    display:flex; align-items:center; justify-content:space-between;
-    padding:8px 10px; border-radius:10px; margin-bottom:8px;
-    font-weight:800; font-size:.85rem; letter-spacing:.5px;
+  .pool-wrap{margin-top:18px;}
+  .pool-wrap summary{
+    cursor:pointer; font-weight:700; color:var(--muted); padding:12px 16px; list-style:none;
   }
-  .gsec-a .gsec-head{background:rgba(167,139,250,.12); color:var(--a); border:1px solid rgba(167,139,250,.35);}
-  .gsec-b .gsec-head{background:rgba(45,212,191,.10); color:var(--b); border:1px solid rgba(45,212,191,.35);}
-  .gsec-head .cnt{font-size:.75rem; color:var(--muted); font-weight:600;}
+  .pool-wrap summary::before{content:'▸ ';}
+  .pool-wrap[open] summary::before{content:'▾ ';}
+  .pool-inner{padding:0 16px 16px;}
+  .lockbox{display:flex; gap:10px; align-items:flex-start;}
+  .lockbox input{flex:1;}
+  .lockbox .btn{width:auto; padding:12px 18px; margin:0;}
+  .lockerr{color:#fca5a5; font-size:.8rem; font-weight:600; margin-top:8px; min-height:1em;}
+  .poolbody{display:none;}
+  .sec-head{
+    display:flex; align-items:center; gap:8px;
+    font-size:.8rem; font-weight:800; letter-spacing:1px;
+    margin:12px 0 8px;
+  }
+  .sec-head .cnt{margin-left:auto; color:var(--muted); font-weight:600; letter-spacing:0;}
+  .sec-a .sec-title{color:var(--a);}
+  .sec-b .sec-title{color:var(--b);}
+  .sec-a{border-left:3px solid var(--a); padding-left:10px;}
+  .sec-b{border-left:3px solid var(--b); padding-left:10px;}
   .entry{
-    display:flex; align-items:center; gap:10px;
     background:var(--panel2); border:1px solid var(--line); border-radius:10px;
     padding:9px 12px; margin-bottom:8px; font-size:.85rem; line-height:1.5;
+    display:flex; align-items:center; gap:8px;
   }
   .entry .who{font-weight:700; color:var(--gold);}
-  .entry .info{flex:1;}
-  .entry .meta{color:var(--muted); font-size:.78rem;}
+  .entry .info{color:var(--muted); font-size:.8rem;}
+  .entry .when{color:var(--muted); font-size:.7rem;}
   .entry .del{
-    background:transparent; border:1px solid var(--line); color:var(--muted);
-    border-radius:8px; width:28px; height:28px; cursor:pointer; font-size:.9rem; flex-shrink:0;
+    margin-left:auto; background:transparent; border:1px solid var(--line);
+    color:#f87171; border-radius:8px; width:28px; height:28px; cursor:pointer;
+    font-weight:700; flex-shrink:0;
   }
-  .entry .del:hover{border-color:#f87171; color:#f87171;}
+  .entry .del:hover{border-color:#f87171;}
   .empty{color:var(--muted); font-size:.85rem; text-align:center; padding:8px 0;}
-  .lockbar{
-    background:var(--panel2); border:1px dashed var(--line); border-radius:12px;
-    padding:14px 12px; margin-bottom:12px; text-align:center;
-  }
-  .lockbar .locktitle{font-weight:700; font-size:.9rem; margin-bottom:10px;}
-  .lockrow{display:flex; gap:8px; justify-content:center; max-width:360px; margin:0 auto;}
-  .lockrow input{
-    flex:1; min-width:0; background:var(--bg); border:1px solid var(--line);
-    border-radius:10px; padding:10px 12px; color:var(--text); font-size:1rem; outline:none;
-  }
-  .lockrow input:focus{border-color:var(--gold);}
-  .lockrow button{
-    padding:10px 18px; border:none; border-radius:10px; font-weight:800; cursor:pointer;
-    background:linear-gradient(90deg,var(--gold2),var(--gold)); color:#1a1206;
-  }
-  .lockerr{color:#fca5a5; font-size:.8rem; margin-top:8px; min-height:1.1em;}
-  #poolBody{display:none;}
   .mini-row{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px;}
-  .mini-row3{display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin-top:6px;}
+  .mini-row3{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px;}
   .mini{
     padding:10px; border-radius:10px; border:1px solid var(--line); background:transparent;
     color:var(--text); font-weight:600; cursor:pointer; font-size:.85rem; transition:.15s;
   }
   .mini:hover{border-color:var(--gold);}
-  .mini.accent{border-color:rgba(240,194,106,.5); color:var(--gold);}
+  .mini:disabled{opacity:.4; cursor:not-allowed;}
+  .mini-danger:hover{border-color:#f87171; color:#fca5a5;}
   footer{text-align:center; color:var(--muted); font-size:.78rem; margin-top:20px; line-height:1.6;}
   .locked .field, .locked .grp, .locked .ready{opacity:.45; pointer-events:none;}
   @media (max-width:560px){
@@ -163,7 +158,7 @@
   <header>
     <div class="badge" id="badge"><span class="pulse"></span><span id="badgeText">НАБОР НА ПАНДОРУ ОТКРЫТ</span></div>
     <h1>BL9D</h1>
-    <div class="sub">by Just4u · пул заявок</div>
+    <div class="sub">by Just4u · общий пул заявок</div>
   </header>
 
   <div class="banner open" id="windowBanner">🕐 Приём заявок: пн 05:00 — ср 21:00 МСК</div>
@@ -191,69 +186,86 @@
         <div class="ready" data-ready="Под вопросом">⏳ Под вопросом</div>
       </div>
     </div>
-    <button class="btn btn-gold" id="addBtn">➕ Добавить заявку в пул</button>
+    <button class="btn btn-gold" id="submitBtn">➕ Добавить заявку в пул</button>
     <div class="status" id="status"></div>
     <div class="preview" id="preview"></div>
   </div>
 
-  <div class="glass pool">
-    <h2>📋 ПУЛ ЗАЯВОК</h2>
-    <div class="lockbar" id="lockPanel">
-      <div class="locktitle">🔒 Панель пула защищена паролем офицера</div>
-      <div class="lockrow">
-        <input type="password" id="pwInput" placeholder="Пароль" autocomplete="current-password">
-        <button id="unlockBtn">Открыть</button>
+  <details class="glass pool-wrap" id="poolWrap">
+    <summary>📋 ПУЛ ЗАЯВОК <span id="poolTotal"></span></summary>
+    <div class="pool-inner">
+      <div class="lockbox" id="lockbox">
+        <input type="password" id="poolPass" placeholder="Пароль офицера" autocomplete="off">
+        <button class="btn btn-gold" id="unlockBtn">Открыть</button>
       </div>
-      <div class="lockerr" id="lockErr"></div>
+      <div class="lockerr" id="lockerr"></div>
+
+      <div class="poolbody" id="poolbody">
+        <div class="sec-a">
+          <div class="sec-head"><span class="sec-title">ГРУППА A · сбор 14:00 МСК</span><span class="cnt" id="cntA">0 чел.</span></div>
+          <div id="secA"></div>
+        </div>
+        <div class="sec-b">
+          <div class="sec-head"><span class="sec-title">ГРУППА Б · сбор 23:00 МСК</span><span class="cnt" id="cntB">0 чел.</span></div>
+          <div id="secB"></div>
+        </div>
+        <div class="status" id="poolStatus"></div>
+        <button class="btn btn-gold" id="sendBtn">🚀 Отправить пул в чат</button>
+        <div class="mini-row">
+          <button class="mini" id="refreshBtn">🔄 Обновить</button>
+          <button class="mini" id="copyBtn">📋 Скопировать пул</button>
+        </div>
+        <div class="mini-row3">
+          <button class="mini mini-danger" id="clearBtn" style="grid-column:span 2;">🗑 Очистить пул на сервере</button>
+        </div>
+        <div class="preview" id="poolPreview"></div>
+      </div>
     </div>
-    <div id="poolBody">
-    <div class="gsec gsec-a">
-      <div class="gsec-head"><span>ГРУППА A · сбор 14:00 МСК</span><span class="cnt" id="cntA">0 чел.</span></div>
-      <div id="listA"></div>
-    </div>
-    <div class="gsec gsec-b">
-      <div class="gsec-head"><span>ГРУППА Б · сбор 23:00 МСК</span><span class="cnt" id="cntB">0 чел.</span></div>
-      <div id="listB"></div>
-    </div>
-    <div class="mini-row3">
-      <button class="mini accent" id="sendBtn">🚀 Отправить пул в чат</button>
-      <button class="mini" id="copyPoolBtn">Скопировать пул</button>
-      <button class="mini" id="clearBtn">Очистить пул</button>
-    </div>
-    </div><!-- /poolBody -->
-  </div>
+  </details>
 
   <footer>
-    Заявки копятся в пуле на этом устройстве и уходят в чат одной пачкой<br>
-    по кнопке «Отправить пул» · Группа A — сбор 14:00 МСК • Группа Б — сбор 23:00 МСК
+    Общий пул живёт на сервере · Группа A — сбор 14:00 МСК • Группа Б — сбор 23:00 МСК<br>
+    Приём заявок: понедельник 05:00 — среда 21:00 МСК
   </footer>
 </div>
 
 <script>
+// ================== НАСТРОЙКИ ==================
+const API_URL = 'https://script.google.com/macros/s/AKfycbw7LKBYtZkarLDgffW5SJ_8wSwYsbyEEGrAsW1Aj3Sj-FXVQPXkhoqeg8QPHFzmR_Ky/exec';              // ←←← ВСТАВЬТЕ СЮДА URL веб-приложения из Apps Script (заканчивается на /exec)
+const ADMIN_KEY = 'BL9D-OFFICER';   // ключ для удаления/очистки пула (совпадает с серверным)
+const POOL_PASSWORD = 'BL9D2026';   // пароль панели пула
 const WEBHOOK_URL = 'https://lolka.app/api/webhooks/988562505615360/OTg4NTYyNTA1NjE1MzYw.WX0lhf_v92imQTmIOMWmjNSbVdaIhMaPUmFwuKA_A1k';
+// ===============================================
 
 const state = {group:null, ready:null};
+let POOL = [];
 const $ = id => document.getElementById(id);
-const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+
+function esc(s){
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
 
 // ---- окно приёма: пн 05:00 → ср 21:00 МСК ----
 function mskNow(){
   const now = new Date();
-  return new Date(now.getTime() + (now.getTimezoneOffset() + 180) * 60000);
+  return new Date(now.getTime() + (now.getTimezoneOffset() + 180) * 60000); // UTC+3
 }
 function isOpen(){
   const t = mskNow();
   const day = t.getDay();
   const min = t.getHours()*60 + t.getMinutes();
-  if(day === 1) return min >= 300;
-  if(day === 2) return true;
-  if(day === 3) return min < 1260;
-  return false;
+  if(day === 1) return min >= 300;      // пн с 05:00
+  if(day === 2) return true;            // вт — круглосуточно
+  if(day === 3) return min < 1260;      // ср до 21:00
+  return false;                         // чт, пт, сб, вс — закрыто
 }
 function countdownToOpen(){
   const t = mskNow();
   const next = new Date(t);
-  next.setDate(t.getDate() + ((8 - t.getDay()) % 7 || 7));
+  const day = t.getDay(), min = t.getHours()*60 + t.getMinutes();
+  const beforeMon = day === 1 && min < 300;
+  if(beforeMon) next.setDate(t.getDate());
+  else next.setDate(t.getDate() + ((8 - day) % 7 || 7));
   next.setHours(5, 0, 0, 0);
   let s = Math.max(0, Math.floor((next - t) / 1000));
   const d = Math.floor(s / 86400); s %= 86400;
@@ -266,18 +278,19 @@ function countdownToOpen(){
 function refreshWindow(){
   const open = isOpen();
   const banner = $('windowBanner');
+  const badge = $('badge'), badgeText = $('badgeText');
   $('formCard').classList.toggle('locked', !open);
-  $('addBtn').disabled = !open;
+  $('submitBtn').disabled = !open;
   if(open){
     banner.className = 'banner open';
     banner.textContent = '🕐 Приём заявок: пн 05:00 — ср 21:00 МСК · окно открыто';
-    $('badge').classList.remove('closed');
-    $('badgeText').textContent = 'НАБОР НА ПАНДОРУ ОТКРЫТ';
+    badge.classList.remove('closed');
+    badgeText.textContent = 'НАБОР НА ПАНДОРУ ОТКРЫТ';
   } else {
     banner.className = 'banner closed';
-    banner.textContent = '🔒 Приём закрыт. Окно откроется в пн 05:00 МСК — через ' + countdownToOpen();
-    $('badge').classList.add('closed');
-    $('badgeText').textContent = 'ПРИЁМ ЗАЯВОК ЗАКРЫТ';
+    banner.textContent = '🔒 Приём заявок закрыт. Окно откроется в понедельник в 05:00 МСК — через ' + countdownToOpen();
+    badge.classList.add('closed');
+    badgeText.textContent = 'ПРИЁМ ЗАЯВОК ЗАКРЫТ';
   }
 }
 setInterval(refreshWindow, 30000);
@@ -296,13 +309,9 @@ document.querySelectorAll('.ready').forEach(r => r.onclick = () => {
 $('nick').addEventListener('input', saveUser);
 $('power').addEventListener('input', saveUser);
 
+// ---- память игрока ----
 function saveUser(){
-  const u = {
-    nick: $('nick').value.trim(),
-    power: $('power').value.trim(),
-    group: state.group,
-    ready: state.ready
-  };
+  const u = {nick:$('nick').value.trim(), power:$('power').value.trim(), group:state.group, ready:state.ready};
   if(u.nick || u.power || u.group || u.ready)
     localStorage.setItem('bl9d_user', JSON.stringify(u));
 }
@@ -326,30 +335,72 @@ function restoreUser(){
 }
 restoreUser();
 
-// ---- замок пула ----
-const POOL_PASSWORD = 'BL9D2026';
-function tryUnlock(){
-  if($('pwInput').value === POOL_PASSWORD){
-    sessionStorage.setItem('bl9d_unlocked','1');
-    showPool();
-  } else {
-    $('lockErr').textContent = '❌ Неверный пароль';
-    $('pwInput').value = '';
-    $('pwInput').focus();
+function fmtNow(){
+  const t = new Date();
+  const pad = n => String(n).padStart(2, '0');
+  return pad(t.getDate()) + '.' + pad(t.getMonth()+1) + ' ' + pad(t.getHours()) + ':' + pad(t.getMinutes());
+}
+function flash(type, msg){
+  const s = $('status');
+  s.className = 'status ' + type; s.textContent = msg;
+  clearTimeout(s._t); s._t = setTimeout(() => { s.textContent = ''; }, 6000);
+}
+function pflash(type, msg){
+  const s = $('poolStatus');
+  s.className = 'status ' + type; s.textContent = msg;
+  clearTimeout(s._t); s._t = setTimeout(() => { s.textContent = ''; }, 6000);
+}
+
+// ---- API сервера пула ----
+async function api(action, extra){
+  if(!API_URL) throw new Error('Не задан API_URL');
+  const r = await fetch(API_URL + '?t=' + Date.now(), {
+    method: 'POST',
+    headers: {'Content-Type': 'text/plain;charset=utf-8'},
+    body: JSON.stringify(Object.assign({action: action}, extra || {}))
+  });
+  if(!r.ok) throw new Error('Сервер ответил ' + r.status);
+  return r.json();
+}
+
+async function refreshPool(silent){
+  try{
+    const r = await api('pool');
+    POOL = Array.isArray(r.pool) ? r.pool : [];
+    localStorage.setItem('bl9d_pool_cache', JSON.stringify(POOL));
+    renderPool();
+    if(!silent) pflash('ok', '🔄 Пул обновлён');
+  }catch(err){
+    try{
+      POOL = JSON.parse(localStorage.getItem('bl9d_pool_cache') || '[]');
+      renderPool();
+    }catch(e2){ POOL = []; renderPool(); }
+    pflash('err', '⚠️ Нет связи с сервером — показана локальная копия');
   }
 }
-function showPool(){
-  $('lockPanel').style.display = 'none';
-  $('poolBody').style.display = 'block';
+
+// ---- рендер пула ----
+function renderPool(){
+  const A = POOL.filter(x => x.group !== 'Б');
+  const B = POOL.filter(x => x.group === 'Б');
+  $('cntA').textContent = A.length + ' чел.';
+  $('cntB').textContent = B.length + ' чел.';
+  $('poolTotal').textContent = POOL.length ? '· ' + POOL.length : '';
+  const unlocked = sessionStorage.getItem('bl9d_unlocked') === '1';
+  const canDel = unlocked;
+  const mk = (arr) => arr.length ? '' : '<div class="empty">Пока пусто</div>';
+  $('secA').innerHTML = A.map(e =>
+    '<div class="entry"><span class="who">' + esc(e.nick) + '</span> <span class="info">· ' + esc(e.power) + ' ' + (e.ready === 'Готов' ? '✅' : '⏳') + '</span><span class="when">' + esc(e.when || '') + '</span>' +
+    (canDel ? '<button class="del" data-nick="' + esc(e.nick) + '">✕</button>' : '') + '</div>'
+  ).join('') || mk(A);
+  $('secB').innerHTML = B.map(e =>
+    '<div class="entry"><span class="who">' + esc(e.nick) + '</span> <span class="info">· ' + esc(e.power) + ' ' + (e.ready === 'Готов' ? '✅' : '⏳') + '</span><span class="when">' + esc(e.when || '') + '</span>' +
+    (canDel ? '<button class="del" data-nick="' + esc(e.nick) + '">✕</button>' : '') + '</div>'
+  ).join('') || mk(B);
+  document.querySelectorAll('.entry .del').forEach(b => b.onclick = () => removeEntry(b.dataset.nick));
 }
-$('unlockBtn').onclick = tryUnlock;
-$('pwInput').addEventListener('keydown', e => { if(e.key === 'Enter') tryUnlock(); });
-if(sessionStorage.getItem('bl9d_unlocked') === '1') showPool();
 
-// ---- пул ----
-function getPool(){ return JSON.parse(localStorage.getItem('bl9d_pool') || '[]'); }
-function setPool(p){ localStorage.setItem('bl9d_pool', JSON.stringify(p)); }
-
+// ---- добавление заявки на сервер ----
 function validate(){
   const nick = $('nick').value.trim();
   const power = $('power').value.trim();
@@ -357,139 +408,141 @@ function validate(){
   if(!power){ flash('err', '⚠️ Укажите мощь основного отряда'); return null; }
   if(!state.group){ flash('err', '⚠️ Выберите группу'); return null; }
   if(!state.ready){ flash('err', '⚠️ Укажите готовность'); return null; }
-  return {nick, power, group: state.group, ready: state.ready};
+  return {nick: nick, power: power, group: state.group, ready: state.ready};
 }
 
-function entryLine(e){
-  return '👤 ' + e.nick + ' — 💪 ' + e.power + ' — ' + (e.ready === 'Готов' ? '✅' : '⏳');
-}
-
-function buildPoolText(pool){
-  const A = pool.filter(e => e.group === 'A');
-  const B = pool.filter(e => e.group === 'Б');
-  let out = '⚔️ ПУЛ ЗАЯВОК НА ПАНДОРУ · BL9D ⚔️\n━━━━━━━━━━━━━━━━\n';
-  if(A.length){
-    out += '🎯 ГРУППА A (сбор 14:00 МСК) — ' + A.length + ' чел.\n';
-    A.forEach(e => out += entryLine(e) + '\n');
-  }
-  if(B.length){
-    if(A.length) out += '\n';
-    out += '🎯 ГРУППА Б (сбор 23:00 МСК) — ' + B.length + ' чел.\n';
-    B.forEach(e => out += entryLine(e) + '\n');
-  }
-  out += '━━━━━━━━━━━━━━━━';
-  return out;
-}
-
-function showPreview(){
-  const pool = getPool();
-  if(!pool.length){ $('preview').style.display = 'none'; return; }
-  $('preview').style.display = 'block';
-  $('preview').textContent = buildPoolText(pool);
-}
-
-function flash(type, msg){
-  const s = $('status');
-  s.className = 'status ' + type; s.textContent = msg;
-  clearTimeout(s._t); s._t = setTimeout(() => { s.textContent = ''; }, 6000);
-}
-
-$('addBtn').onclick = () => {
+$('submitBtn').onclick = async () => {
   if(!isOpen()){ refreshWindow(); flash('err', '🔒 Приём заявок закрыт'); return; }
-  const e = validate();
-  if(!e) return;
-  const pool = getPool();
-  const idx = pool.findIndex(x => x.nick.toLowerCase() === e.nick.toLowerCase());
-  if(idx >= 0){
-    pool[idx] = e;
-    flash('ok', '♻️ Заявка ' + e.nick + ' обновлена в пуле');
+  if(!API_URL){ flash('err', '⚠️ В коде страницы не задан API_URL — см. строку настроек'); return; }
+  const v = validate();
+  if(!v) return;
+  const dup = POOL.find(x => String(x.nick).toLowerCase() === v.nick.toLowerCase());
+  $('submitBtn').disabled = true;
+  flash('wait', '⏳ Отправляю…');
+  try{
+    const r = await api('add', Object.assign({when: fmtNow()}, v));
+    if(!r.ok) throw new Error(r.error || 'ошибка сервера');
+    POOL = Array.isArray(r.pool) ? r.pool : [];
+    localStorage.setItem('bl9d_pool_cache', JSON.stringify(POOL));
+    renderPool();
+    const time = v.group === 'A' ? '14:00 МСК' : '23:00 МСК';
+    const text = '👤 ' + v.nick + ' · 💪 ' + v.power + ' · 🎯 Группа ' + v.group + ' (сбор ' + time + ') · ' + (v.ready === 'Готов' ? '✅ Готов' : '⏳ Под вопросом');
+    $('preview').style.display = 'block';
+    $('preview').textContent = (dup ? 'Заявка обновлена:\n' : 'Заявка добавлена в пул:\n') + text;
+    flash('ok', dup ? '✏️ Заявка обновлена в пуле' : '📨 Заявка добавлена в пул');
+  }catch(err){
+    flash('err', '⚠️ Не удалось сохранить: ' + err.message);
+  }finally{
+    $('submitBtn').disabled = !isOpen();
+  }
+};
+
+// ---- панель: пароль ----
+function tryUnlock(){
+  if($('poolPass').value === POOL_PASSWORD){
+    sessionStorage.setItem('bl9d_unlocked', '1');
+    $('poolPass').value = '';
+    $('lockerr').textContent = '';
+    showPool();
+    refreshPool(true);
   } else {
-    pool.push(e);
-    flash('ok', '➕ Заявка ' + e.nick + ' добавлена в пул');
+    $('lockerr').textContent = '❌ Неверный пароль';
+    $('poolPass').value = '';
   }
-  setPool(pool);
-  renderPool(); showPreview(); saveUser();
+}
+$('unlockBtn').onclick = tryUnlock;
+$('poolPass').addEventListener('keydown', e => { if(e.key === 'Enter') tryUnlock(); });
+
+function showPool(){
+  $('lockbox').style.display = 'none';
+  $('lockerr').textContent = '';
+  $('poolbody').style.display = 'block';
+  renderPool();
+}
+if(sessionStorage.getItem('bl9d_unlocked') === '1') showPool();
+
+// ---- текст пула для чата ----
+function buildPoolText(){
+  const A = POOL.filter(x => x.group !== 'Б');
+  const B = POOL.filter(x => x.group === 'Б');
+  if(!POOL.length) return null;
+  const line = e => '👤 ' + e.nick + ' — 💪 ' + e.power + ' — ' + (e.ready === 'Готов' ? '✅ Готов' : '⏳ Под вопросом');
+  const blockA = '🎯 ГРУППА A · сбор 14:00 МСК · ' + A.length + ' чел.\n' + A.map(line).join('\n');
+  const blockB = '🎯 ГРУППА Б · сбор 23:00 МСК · ' + B.length + ' чел.\n' + (B.length ? B.map(line).join('\n') : '— пусто —');
+  const head = '⚔️ ПАНДОРА · BL9D · ПУЛ ЗАЯВОК ⚔️\n━━━━━━━━━━━━━━━━\n';
+  const full = head + blockA + '\n\n' + blockB + '\n━━━━━━━━━━━━━━━━';
+  if(full.length <= 1900) return [full];
+  return [head + blockA + '\n━━━━━━━━━━━━━━━━', '⚔️ ПАНДОРА · BL9D · ПУЛ (продолжение) ⚔️\n━━━━━━━━━━━━━━━━\n' + blockB + '\n━━━━━━━━━━━━━━━━'];
+}
+
+// ---- отправка пула в чат ----
+$('sendBtn').onclick = async () => {
+  if(!POOL.length){ pflash('err', 'Пул пуст'); return; }
+  $('sendBtn').disabled = true;
+  pflash('wait', '⏳ Отправляю пул…');
+  const msgs = buildPoolText();
+  let okAll = true;
+  for(const m of msgs){
+    try{
+      const r = await fetch(WEBHOOK_URL, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({content: m})
+      });
+      if(!r.ok) okAll = false;
+    }catch(e){ okAll = false; }
+  }
+  if(okAll){
+    try{ await api('clear', {key: ADMIN_KEY}); POOL = []; localStorage.setItem('bl9d_pool_cache', '[]'); renderPool(); }catch(e){}
+    pflash('ok', '📨 Пул отправлен в чат и очищен');
+  } else {
+    pflash('err', '⚠️ Вебхук ответил ошибкой — пул сохранён, попробуйте ещё раз');
+  }
+  $('sendBtn').disabled = false;
 };
 
-function renderPool(){
-  const pool = getPool();
-  const A = pool.filter(e => e.group === 'A');
-  const B = pool.filter(e => e.group === 'Б');
-  $('cntA').textContent = A.length + ' чел.';
-  $('cntB').textContent = B.length + ' чел.';
-  [['listA', A], ['listB', B]].forEach(([boxId, list]) => {
-    const box = $(boxId);
-    box.innerHTML = list.length ? '' : '<div class="empty">— пусто —</div>';
-    list.forEach(e => {
-      const d = document.createElement('div');
-      d.className = 'entry';
-      const info = document.createElement('div');
-      info.className = 'info';
-      info.innerHTML = '<span class="who">' + esc(e.nick) + '</span><br><span class="meta">💪 ' + esc(e.power) + ' · ' + (e.ready === 'Готов' ? '✅ Готов' : '⏳ Под вопросом') + '</span>';
-      const del = document.createElement('button');
-      del.className = 'del'; del.textContent = '✕'; del.title = 'Убрать из пула';
-      del.onclick = () => {
-        const p = getPool().filter(x => x.nick !== e.nick);
-        setPool(p); renderPool(); showPreview();
-      };
-      d.appendChild(info); d.appendChild(del);
-      box.appendChild(d);
+// ---- копирование / удаление / очистка ----
+$('copyBtn').onclick = () => {
+  if(!POOL.length){ pflash('err', 'Пул пуст'); return; }
+  const msgs = buildPoolText();
+  navigator.clipboard.writeText(msgs.join('\n\n'))
+    .then(() => pflash('ok', '📋 Пул скопирован'))
+    .catch(() => {
+      $('poolPreview').style.display = 'block';
+      $('poolPreview').textContent = msgs.join('\n\n');
+      pflash('err', '⚠️ Скопируйте текст вручную из поля ниже');
     });
-  });
+};
+async function removeEntry(nick){
+  try{
+    const r = await api('remove', {nick: nick, key: ADMIN_KEY});
+    if(!r.ok) throw new Error(r.error || 'ошибка');
+    POOL = Array.isArray(r.pool) ? r.pool : [];
+    localStorage.setItem('bl9d_pool_cache', JSON.stringify(POOL));
+    renderPool();
+  }catch(err){ pflash('err', '⚠️ Не удалось удалить: ' + err.message); }
 }
-
-function splitChunks(text){
-  const MAX = 1900;
-  if(text.length <= MAX) return [text];
-  const idx = text.indexOf('🎯 ГРУППА Б');
-  if(idx > 0){
-    return [text.slice(0, idx).trimEnd(), text.slice(idx)];
-  }
-  return [text.slice(0, MAX), text.slice(MAX)];
-}
-
-$('sendBtn').onclick = () => {
-  const pool = getPool();
-  if(!pool.length){ flash('err', 'Пул пуст — сначала добавьте заявки'); return; }
-  const full = buildPoolText(pool);
-  const chunks = splitChunks(full);
-  flash('wait', '⏳ Отправляю ' + chunks.length + ' сообщ.…');
-  const post = i => {
-    if(i >= chunks.length){
-      setPool([]); renderPool(); showPreview();
-      flash('ok', '🚀 Пул отправлен в чат и очищен');
-      return;
-    }
-    fetch(WEBHOOK_URL, {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({content: chunks[i]})
-    }).then(r => {
-      if(r.ok) post(i + 1);
-      else flash('err', '⚠️ Вебхук ответил ошибкой ' + r.status + ' — пул сохранён, скопируй вручную');
-    }).catch(() => flash('err', '⚠️ Нет связи с вебхуком — пул сохранён, скопируй вручную'));
-  };
-  post(0);
+$('clearBtn').onclick = async () => {
+  if(!POOL.length){ pflash('err', 'Пул и так пуст'); return; }
+  if(!confirm('Удалить все заявки из пула на сервере?')) return;
+  try{
+    const r = await api('clear', {key: ADMIN_KEY});
+    if(!r.ok) throw new Error(r.error || 'ошибка');
+    POOL = [];
+    localStorage.setItem('bl9d_pool_cache', '[]');
+    renderPool();
+    pflash('ok', '🗑 Пул очищен на сервере');
+  }catch(err){ pflash('err', '⚠️ Не удалось очистить: ' + err.message); }
 };
+$('refreshBtn').onclick = () => refreshPool(false);
 
-$('copyPoolBtn').onclick = () => {
-  const pool = getPool();
-  if(!pool.length){ flash('err', 'Пул пуст'); return; }
-  navigator.clipboard.writeText(buildPoolText(pool))
-    .then(() => flash('ok', '📋 Пул скопирован'))
-    .catch(() => flash('err', '⚠️ Скопируйте текст вручную из предпросмотра'));
-};
-
-$('clearBtn').onclick = () => {
-  if(!getPool().length){ flash('err', 'Пул пуст'); return; }
-  if(confirm('Точно очистить весь пул заявок?')){
-    setPool([]); renderPool(); showPreview();
-    flash('ok', 'Пул очищен');
-  }
-};
+// при раскрытии панели — подтянуть свежий пул
+$('poolWrap').addEventListener('toggle', () => {
+  if($('poolWrap').open) refreshPool(true);
+});
 
 refreshWindow();
-renderPool();
+if(sessionStorage.getItem('bl9d_unlocked') === '1') refreshPool(true);
 </script>
 </body>
 </html>
